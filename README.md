@@ -115,4 +115,12 @@ defaults delete local.cachebar
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for the code layout and the rules for changes. Licensed under [MIT](LICENSE).
+Run `./build.sh` before sending a change. Please keep these rules:
+
+- Put something in `noIssue` only if the owning app recreates it with no loss. When unsure, use `rebuildable`.
+- Every new rule needs a test in `SelfTest.swift` for what it must match and one for what it must not.
+- Never weaken the checks in `Cleaner.swift`, and never clean real caches in a test.
+
+## License
+
+[MIT](LICENSE)

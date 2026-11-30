@@ -1,2 +1,23 @@
+# Build output
 build/
+
+# macOS
 .DS_Store
+
+# AI tools, local only
+AGENTS.md
+CLAUDE.md
+.claude/
+.codex/
+.agents/
+.agentkit/
+.cursor/
+
+# Editors
+.vscode/
+.idea/
+
+# Local scans, logs and secrets
+*.log
+last-scan.json
+.env*
