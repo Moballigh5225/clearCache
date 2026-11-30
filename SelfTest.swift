@@ -1,6 +1,6 @@
 import Foundation
 
-func selfTest() {
+@MainActor func selfTest() {
     let fm = FileManager.default
     let tmp = realpath(NSTemporaryDirectory(), nil)!
     defer { free(tmp) }
@@ -90,6 +90,15 @@ func selfTest() {
         && fm.fileExists(atPath: "\(home)/Code/app/node_modules/x/node_modules/y.js"), "data and link targets survive")
     let text = (try? String(contentsOfFile: log, encoding: .utf8)) ?? ""
     check(text.contains("DELETING \(web)") && text.contains("SKIPPED \(home)/secret.txt"), "log records both")
+    let model = Model()
+    func cached(_ app: String, inUse: Bool) -> Item {
+        Item(path: "\(NSHomeDirectory())/Library/Caches/\(app)/Cache", category: .noIssue, reason: "", bytes: 1, inUse: inUse)
+    }
+    model.result = ScanResult(items: [cached("A", inUse: false), cached("B", inUse: true)])
+    check(model.selected.isEmpty, "nothing is selected until ticked")
+    model.ticked = ["A"]
+    model.result = ScanResult(items: [cached("A", inUse: false), cached("B", inUse: false)])
+    check(model.selected.map(\.path) == [cached("A", inUse: false).path], "an app that stops running is not selected by itself")
     print(failures == 0 ? "self-test passed" : "\(failures) failed")
     if failures > 0 { exit(1) }
 }

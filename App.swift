@@ -34,13 +34,14 @@ func size(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: b
             scanning = false
             if let found {
                 result = found
+                ticked = []
                 do { try Store.save(found) } catch { message = "Scan finished but could not be saved: \(error.localizedDescription)" }
             } else { message = progress.cancelled ? "Scan cancelled" : "Could not read the disk" }
         }
     }
     func cancel() { progress.cancel() }
 
-    @Published var off: Set<String> = []        // groups the user unticked
+    @Published var ticked: Set<String> = []     // only these are ever cleaned
     @Published var confirming = false
     @Published var cleaning = false
 
@@ -49,7 +50,7 @@ func size(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: b
         return Dictionary(grouping: items) { CacheGroup.name($0.path) }
             .map { CacheGroup(name: $0.key, items: $0.value) }.sorted { $0.bytes > $1.bytes }
     }
-    var selected: [Item] { groups.filter { !off.contains($0.name) }.flatMap(\.items).filter { !$0.inUse } }
+    var selected: [Item] { groups.filter { ticked.contains($0.name) }.flatMap(\.items).filter { !$0.inUse } }
 
     /// Refreshes what is in use, then asks for confirmation.
     func askToClean() {
@@ -66,6 +67,7 @@ func size(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: b
 
     func clean() {
         let paths = selected.map(\.path)
+        ticked = []
         confirming = false
         cleaning = true
         message = ""
@@ -255,8 +257,8 @@ struct Panel: View {
     @ViewBuilder private func group(_ g: CacheGroup) -> some View {
         let shown = details.contains(g.name)
         HStack(spacing: 8) {
-            Toggle(g.name, isOn: Binding(get: { !g.busy && !model.off.contains(g.name) },
-                                         set: { if $0 { model.off.remove(g.name) } else { model.off.insert(g.name) } }))
+            Toggle(g.name, isOn: Binding(get: { !g.busy && model.ticked.contains(g.name) },
+                                         set: { if $0 { model.ticked.insert(g.name) } else { model.ticked.remove(g.name) } }))
                 .toggleStyle(.checkbox).labelsHidden().disabled(g.busy || model.confirming || model.cleaning)
             Button { if shown { details.remove(g.name) } else { details.insert(g.name) } } label: {
                 HStack {
@@ -321,7 +323,7 @@ struct Panel: View {
                 }.controlSize(.large)
             } else {
                 Button { model.askToClean() } label: {
-                    Text(model.cleaning ? "Working..." : "Clean \(size(bytes))").frame(maxWidth: .infinity)
+                    Text(model.cleaning ? "Working..." : model.selected.isEmpty ? "Tick apps to clean" : "Clean \(size(bytes))").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(Color(red: 0.08, green: 0.50, blue: 0.24)).controlSize(.large)
                 .disabled(model.scanning || model.cleaning || model.selected.isEmpty)
@@ -435,9 +437,11 @@ struct Row: View {
             let shown = NSHostingController(rootView: Panel(model: model, open: .appData))
             window?.contentViewController = shown
             try? await Task.sleep(for: .seconds(1)); save("open")
+            model.ticked = Set(model.groups.map(\.name))
             model.confirming = true
             try? await Task.sleep(for: .seconds(1)); save("confirm")
             model.confirming = false
+            model.ticked = []
             toggle()
             try? await Task.sleep(for: .seconds(1))
             if let f = popover.contentViewController?.view.window?.frame, let screen = NSScreen.main?.visibleFrame {

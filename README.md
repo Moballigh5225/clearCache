@@ -56,8 +56,8 @@ To update, quit CacheBar, run `git pull` and `./build.sh`, then repeat the last 
 ## Use
 
 1. Click the drive icon in the menu bar and press **Scan**. Scanning never deletes anything, and the result is kept after you quit.
-2. Under **No issue to remove**, every app not in use is **ticked by default**. Untick what you want to keep. Apps marked **in use** cannot be ticked: quit them first.
-3. Press **Clean**. CacheBar checks again what is in use, so an app you have quit since the scan is now included. Check the list and the total before pressing **Delete**. **This cannot be undone.** Press **Keep** to go back.
+2. Under **No issue to remove**, tick the apps to clean. Nothing is ticked by default. Apps marked **in use** cannot be ticked: quit them first.
+3. Press **Clean**. CacheBar checks again what is in use and skips it. Check the total before pressing **Delete**. **This cannot be undone.** Press **Keep** to go back.
 4. To see what was deleted or skipped, choose **Show Clean Log** from the More menu.
 
 Other categories are view only. Hover over a row to see its path, or click it to show it in Finder.
