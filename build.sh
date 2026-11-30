@@ -18,9 +18,14 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>CFBundleExecutable</key><string>CacheBar</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.3</string>
+<key>CFBundleIconFile</key><string>CacheBar</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 P
+mkdir -p "$APP/Contents/Resources"
+"$APP/Contents/MacOS/CacheBar" --iconset build/CacheBar.iconset
+iconutil -c icns build/CacheBar.iconset -o "$APP/Contents/Resources/CacheBar.icns"
+rm -r build/CacheBar.iconset
 codesign --force --sign - "$APP"
 "$APP/Contents/MacOS/CacheBar" --self-test

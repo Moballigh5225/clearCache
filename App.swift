@@ -196,7 +196,7 @@ struct Panel: View {
 
     private var welcome: some View {
         VStack(spacing: 10) {
-            Image(systemName: "internaldrive").font(.system(size: 44)).foregroundStyle(.secondary)
+            Image(nsImage: Icon.image(64)).accessibilityHidden(true)
             Text("Press Scan to read the whole disk").font(.headline)
             Text("Scanning never deletes anything.").foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -381,7 +381,7 @@ struct Row: View {
         UserDefaults.standard.register(defaults: ["NSStatusItem Preferred Position CacheBar": 320])
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.autosaveName = "CacheBar"
-        item.button?.image = NSImage(systemSymbolName: "internaldrive.fill", accessibilityDescription: "CacheBar")
+        item.button?.image = Icon.image(18)
         item.button?.target = self
         item.button?.action = #selector(toggle)
         status = item
@@ -466,10 +466,14 @@ struct Row: View {
             }
             return
         }
+        let arguments = CommandLine.arguments
+        if let i = arguments.firstIndex(of: "--iconset"), i + 1 < arguments.count {
+            do { try Icon.writeIconset(to: arguments[i + 1]) } catch { print("iconset failed: \(error)"); exit(1) }
+            return
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
-        let args = CommandLine.arguments
-        if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count { delegate.snapshotPath = args[i + 1] }
+        if let i = arguments.firstIndex(of: "--snapshot"), i + 1 < arguments.count { delegate.snapshotPath = arguments[i + 1] }
         app.delegate = delegate
         app.setActivationPolicy(.accessory)
         withExtendedLifetime(delegate) { app.run() }

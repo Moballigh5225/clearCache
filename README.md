@@ -41,7 +41,7 @@ open ~/Applications/CacheBar.app
 
 ## 🖱 Use
 
-1. **Scan:** click the drive icon in the menu bar and press **Scan**. If the icon is hidden, open CacheBar again from Spotlight.
+1. **Scan:** click the green drive icon in the menu bar and press **Scan**. If the icon is hidden, open CacheBar again from Spotlight.
 2. **Tick:** choose the apps to clean. Apps in use cannot be ticked.
 3. **Clean:** press **Clean**, check the total, then press **Delete**.
 
